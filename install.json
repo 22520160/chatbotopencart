@@ -1,0 +1,29 @@
+{
+  "name": "ITX AI Chatbot – Smart Virtual & Live Chat Assistant",
+  "description": "Next-generation AI chatbot and live chat extension for OpenCart 4.x. Seamlessly integrates with any website to deliver intelligent, real-time customer support. Combines AI-powered assistance (OpenAI, Claude, Gemini, etc.) with human Live Agent mode for a unified customer experience. Automatically analyzes store data and content to provide context-aware, human-like responses that boost engagement and conversions.",
+  "version": "2.0.0",
+  "author": "ITXEasy",
+  "link": "https://itxeasy.com",
+  "type": "extension",
+  "compatibility": "4.0+",
+  "license": {
+    "type": "MIT",
+    "url": "https://opensource.org/licenses/MIT"
+  },
+  "require": {
+    "opencart": "4.0+",
+    "php": "7.4+"
+  },
+  "permissions": {
+    "access": ["extension/itxchatbot/module/itxchatbot"],
+    "modify": ["extension/itxchatbot/module/itxchatbot"]
+  },
+  "features": [
+    "💬 Dual Mode: AI Chatbot and Live Agent Chat with instant switching.",
+    "🧠 Integrates with OpenAI, Claude, Gemini, or any external AI API.",
+    "📦 Automatically crawls store and product data for intelligent responses.",
+    "⚙️ Lightweight, modular design optimized for OpenCart 4.x.",
+    "🎨 Fully customizable chat UI with theme and language support.",
+    "📊 Real-time chat logs and conversation analytics in the admin panel."
+  ]
+}

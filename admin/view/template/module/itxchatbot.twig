@@ -1,0 +1,1800 @@
+﻿{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary">
+          <i class="fas fa-save"></i>
+        </button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light">
+          <i class="fas fa-reply"></i>
+        </a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-robot"></i> {{ text_edit }}
+      </div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          
+          <!-- Nav tabs -->
+          <ul class="nav nav-tabs" id="chatbot-tabs" role="tablist">
+            {% if can_access_ai_config %}
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">
+                  <i class="fas fa-cog"></i> {{ tab_general }}
+                </button>
+              </li>
+            {% endif %}
+            {% if can_access_ai_config %}
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="ai-config-tab" data-bs-toggle="tab" data-bs-target="#ai-config" type="button" role="tab">
+                  <i class="fas fa-brain"></i> {{ tab_ai_config }}
+                </button>
+              </li>
+            {% endif %}
+            <li class="nav-item" role="presentation">
+              <button class="nav-link{% if not can_access_ai_config %} active{% endif %}" id="appearance-tab" data-bs-toggle="tab" data-bs-target="#appearance" type="button" role="tab">
+                <i class="fas fa-palette"></i> {{ tab_appearance }}
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="agent-console-tab" data-bs-toggle="tab" data-bs-target="#agent-console" type="button" role="tab">
+                <i class="fas fa-headset"></i> {{ tab_agent_console }}
+              </button>
+            </li>
+          </ul>
+
+          <!-- Tab content -->
+          <div class="tab-content" id="chatbot-tab-content">
+            
+            {% if can_access_ai_config %}
+            <!-- General Settings Tab -->
+            <div class="tab-pane fade show active" id="general" role="tabpanel">
+              <div class="row mt-3">
+                <div class="col-12">
+                  <div class="row mb-3">
+                    <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                    <div class="col-sm-10">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="hidden" name="module_itxchatbot_status" value="0"/>
+                        <input type="checkbox" name="module_itxchatbot_status" value="1" id="input-status" class="form-check-input"{% if module_itxchatbot_status %} checked{% endif %}/>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <label for="input-welcome" class="col-sm-2 col-form-label">{{ entry_welcome_message }}</label>
+                    <div class="col-sm-10">
+                      <textarea name="module_itxchatbot_welcome_message" id="input-welcome" class="form-control" rows="3" placeholder="{{ help_welcome_message }}">{{ module_itxchatbot_welcome_message }}</textarea>
+                      <div id="error-welcome-message" class="invalid-feedback"></div>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <label for="input-system-prompt" class="col-sm-2 col-form-label">System Prompt</label>
+                    <div class="col-sm-10">
+                      <textarea name="module_itxchatbot_system_prompt" id="input-system-prompt" class="form-control" rows="6" placeholder="Enter the system prompt that defines the AI assistant's behavior and response style...">{{ module_itxchatbot_system_prompt }}</textarea>
+                      <div class="form-text">
+                        <small>Define how the AI assistant should behave, respond to customers, and format its answers. This prompt guides the AI's personality and response style.</small>
+                      </div>
+                      <div id="error-system-prompt" class="invalid-feedback"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if can_access_ai_config %}
+            <!-- AI Configuration Tab -->
+            <div class="tab-pane fade" id="ai-config" role="tabpanel">
+              <div class="row mt-3">
+                <div class="col-12">
+                  {# REMOVED: Default AI Configuration - now using only API Keys table #}
+                  
+                  <h5 class="mb-3">
+                    <i class="fas fa-key"></i> API Keys Management
+                    <button type="button" class="btn btn-primary btn-sm float-end" id="add-api-key-btn">
+                      <i class="fas fa-plus"></i> Add New API Key
+                    </button>
+                  </h5>
+                  
+                  <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Provider</th>
+                          <th>Model</th>
+                          <th>Priority</th>
+                          <th>Active</th>
+                          <th>Exhausted</th>
+                          <th>Last Used</th>
+                          <th>Last Error</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="api-keys-tbody">
+                        <tr>
+                          <td colspan="9" class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin"></i> Loading...
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Appearance Tab -->
+            <div class="tab-pane fade{% if not can_access_ai_config %} show active{% endif %}" id="appearance" role="tabpanel">
+              <div class="row mt-3">
+                <div class="col-12">
+                  <div class="row mb-3">
+                    <label for="input-position" class="col-sm-2 col-form-label">{{ entry_position }}</label>
+                    <div class="col-sm-10">
+                      <select name="module_itxchatbot_position" id="input-position" class="form-select">
+                        {% for key, value in positions %}
+                          <option value="{{ key }}"{% if key == module_itxchatbot_position %} selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <label for="input-theme" class="col-sm-2 col-form-label">{{ entry_theme }}</label>
+                    <div class="col-sm-10">
+                      <select name="module_itxchatbot_theme" id="input-theme" class="form-select">
+                        {% for key, value in themes %}
+                          <option value="{{ key }}"{% if key == module_itxchatbot_theme %} selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <label for="input-icon" class="col-sm-2 col-form-label">Icon Display</label>
+                    <div class="col-sm-10">
+                      <select name="module_itxchatbot_icon" id="input-icon" class="form-select">
+                        <option value="comments"{% if module_itxchatbot_icon == 'comments' %} selected{% endif %}>💬 Comments</option>
+                        <option value="robot"{% if module_itxchatbot_icon == 'robot' %} selected{% endif %}>🤖 Robot</option>
+                        <option value="headset"{% if module_itxchatbot_icon == 'headset' %} selected{% endif %}>🎧 Headset</option>
+                        <option value="message"{% if module_itxchatbot_icon == 'message' %} selected{% endif %}>💌 Message</option>
+                        <option value="chat"{% if module_itxchatbot_icon == 'chat' %} selected{% endif %}>💭 Chat</option>
+                        <option value="help"{% if module_itxchatbot_icon == 'help' %} selected{% endif %}>❓ Help</option>
+                        <option value="phone"{% if module_itxchatbot_icon == 'phone' %} selected{% endif %}>📞 Phone</option>
+                        <option value="assistant"{% if module_itxchatbot_icon == 'assistant' %} selected{% endif %}>👨‍💼 Assistant</option>
+                        <option value="brain"{% if module_itxchatbot_icon == 'brain' %} selected{% endif %}>🧠 AI Brain</option>
+                        <option value="magic"{% if module_itxchatbot_icon == 'magic' %} selected{% endif %}>✨ Magic</option>
+                        <option value="lightning"{% if module_itxchatbot_icon == 'lightning' %} selected{% endif %}>⚡ Lightning</option>
+                        <option value="smile"{% if module_itxchatbot_icon == 'smile' %} selected{% endif %}>😊 Smile</option>
+                        <option value="heart"{% if module_itxchatbot_icon == 'heart' %} selected{% endif %}>❤️ Heart</option>
+                      </select>
+                      <div class="form-text">Choose the icon to display on the chatbot button</div>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <div class="col-sm-12">
+                      <div class="card">
+                        <div class="card-header">
+                          <h5><i class="fas fa-eye"></i> Preview</h5>
+                        </div>
+                        <div class="card-body">
+                          <div id="chatbot-preview" class="position-relative" style="height: 300px; background: #f8f9fa; border: 1px dashed #dee2e6;">
+                            <div id="preview-widget" class="chatbot-widget" style="position: absolute;">
+                              <div class="chatbot-bubble">
+                                <i class="fas fa-comments"></i>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agent Console Tab -->
+            <div class="tab-pane fade" id="agent-console" role="tabpanel">
+              <div class="row mt-3" id="agent-console-root"
+                  data-conversations-url="{{ agent_console_urls.conversations|e('html_attr') }}"
+                  data-messages-url="{{ agent_console_urls.messages|e('html_attr') }}"
+                  data-send-url="{{ agent_console_urls.send|e('html_attr') }}"
+                  data-poll-interval="{{ agent_console_poll_interval }}"
+                  data-empty-list="{{ text_agent_no_conversations|e('html_attr') }}"
+                  data-select-conversation="{{ text_agent_select_conversation_hint|e('html_attr') }}"
+                  data-agent-placeholder="{{ text_agent_reply_placeholder|e('html_attr') }}"
+                  data-status-ready="{{ text_agent_status_ready|e('html_attr') }}"
+                  data-status-sending="{{ text_agent_status_sending|e('html_attr') }}"
+                  data-status-error="{{ text_agent_status_error|e('html_attr') }}"
+                  data-session-label="{{ text_agent_thread_prefix|e('html_attr') }}"
+                  data-customer-label="{{ text_agent_sender_customer|e('html_attr') }}"
+                  data-agent-label="{{ text_agent_sender_agent|e('html_attr') }}"
+                  data-agent-you-label="{{ text_agent_sender_you|e('html_attr') }}"
+                  data-bot-label="{{ text_agent_sender_bot|e('html_attr') }}"
+                  data-image-label="{{ text_agent_image_label|e('html_attr') }}"
+                  data-product-link-label="{{ text_agent_product_link_label|e('html_attr') }}"
+                  data-contact-question="{{ text_agent_contact_prompt_question|e('html_attr') }}"
+                  data-contact-yes="{{ text_agent_contact_prompt_yes|e('html_attr') }}"
+                  data-contact-no="{{ text_agent_contact_prompt_no|e('html_attr') }}"
+                  data-contact-note="{{ text_agent_contact_prompt_note|e('html_attr') }}"
+                  data-attachment-selected="{{ text_agent_attachment_selected|default('Da chon: %s')|e('html_attr') }}"
+                  data-attachment-remove="{{ text_agent_attachment_remove|default('Xoa')|e('html_attr') }}"
+                  data-agent-id="{{ current_agent_id }}"
+                  data-rating-title="{{ text_agent_rating_title|e('html_attr') }}"
+                  data-rating-empty="{{ text_agent_rating_none|e('html_attr') }}"
+                  data-rating-comment="{{ text_agent_rating_comment|e('html_attr') }}"
+                  data-rating-submitted="{{ text_agent_rating_submitted|e('html_attr') }}">
+                <div class="col-lg-4 mb-3">
+                  <div class="card agent-console-sidebar">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                      <span><i class="fas fa-comments me-1"></i> {{ text_agent_conversations }}</span>
+                      <button type="button" class="btn btn-link btn-sm p-0" id="agent-refresh-conversations" title="{{ text_agent_refresh }}">
+                        <i class="fas fa-sync-alt"></i>
+                      </button>
+                    </div>
+                    <div class="list-group list-group-flush agent-conversation-list" id="agent-conversation-list">
+                      <div class="text-muted small p-3" data-empty>{{ text_agent_no_conversations }}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-8">
+                  <div class="card agent-console-thread">
+                    <div class="card-header d-flex align-items-center" id="agent-thread-header">
+                      <i class="fas fa-headset"></i>
+                      <span class="ms-2" id="agent-thread-title">{{ text_agent_select_conversation }}</span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                      <div class="agent-thread-rating" id="agent-thread-rating" hidden>
+                        <div class="agent-thread-rating-header">
+                          <span class="agent-thread-rating-title" id="agent-thread-rating-label">{{ text_agent_rating_title }}</span>
+                          <div class="agent-thread-rating-stars" id="agent-thread-rating-stars"></div>
+                        </div>
+                        <div class="agent-thread-rating-comment">
+                          <span class="agent-thread-rating-comment-label" id="agent-thread-rating-comment-label">{{ text_agent_rating_comment }}</span>
+                          <span class="agent-thread-rating-comment-text" id="agent-thread-rating-comment"></span>
+                        </div>
+                        <div class="agent-thread-rating-meta text-muted small" id="agent-thread-rating-meta"></div>
+                      </div>
+                      <div class="agent-thread-messages flex-grow-1" id="agent-thread-messages">
+                        <div class="text-muted small" data-empty>{{ text_agent_select_conversation_hint }}</div>
+                      </div>
+                    </div>
+                    <div class="card-footer">
+                      <div id="agent-reply-form" class="agent-reply-form">
+                        <div class="input-group agent-reply-input-group">
+                          <button type="button" class="btn btn-outline-secondary agent-attach-btn" id="agent-reply-attach" title="{{ text_agent_attachment_button|default('Attach image') }}" disabled>
+                            <i class="fas fa-paperclip"></i>
+                          </button>
+                          <textarea class="form-control" id="agent-reply-input" rows="2" placeholder="{{ text_agent_reply_placeholder }}" disabled></textarea>
+                          <button type="button" class="btn btn-primary" id="agent-reply-submit" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                          </button>
+                        </div>
+                        <input type="file" class="visually-hidden" id="agent-reply-attachment" accept="image/*">
+                        <div class="agent-attachment-feedback text-muted small mt-1" id="agent-reply-attachment-feedback" hidden>
+                          <span id="agent-reply-attachment-name"></span>
+                          <button type="button" class="btn btn-link btn-sm p-0 ms-2" id="agent-reply-attachment-clear"></button>
+                        </div>
+                        <div class="form-text mt-1" id="agent-reply-status"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit API Key Modal -->
+<div class="modal fade" id="apiKeyFormModal" tabindex="-1" aria-labelledby="apiKeyFormModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="apiKeyFormModalLabel">Add API Key</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="api-key-form">
+          <input type="hidden" id="api-key-id" name="api_key_id">
+          <div class="mb-3">
+            <label for="api-key-name" class="form-label">Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="api-key-name" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label for="api-key-provider" class="form-label">Provider <span class="text-danger">*</span></label>
+            <select class="form-select" id="api-key-provider" name="provider" required>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="claude">Anthropic Claude</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="cloudflare">Cloudflare Workers AI</option>
+              <option value="ollama">Ollama</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="api-key-model" class="form-label">Model</label>
+            <input type="text" class="form-control" id="api-key-model" name="model" placeholder="e.g., gpt-4, claude-3-opus">
+          </div>
+          <div class="mb-3" id="modal-api-key-row">
+            <label for="api-key-value" class="form-label">API Key <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="api-key-value" name="api_key">
+            <div class="form-text">Enter the API key provided by the service</div>
+          </div>
+          <div class="mb-3" id="modal-cloudflare-account-row" style="display:none;">
+            <label for="api-key-cloudflare-account" class="form-label">Cloudflare Account ID</label>
+            <input type="text" class="form-control" id="api-key-cloudflare-account" name="cloudflare_account_id">
+            <div class="form-text">Your Cloudflare Account ID (found in dashboard URL)</div>
+          </div>
+          <div class="mb-3" id="modal-ollama-server-row" style="display:none;">
+            <label for="api-key-ollama-server" class="form-label">Ollama Server URL</label>
+            <input type="text" class="form-control" id="api-key-ollama-server" name="ollama_server_url" placeholder="http://100.107.114.122:11434">
+            <div class="form-text">URL to your Ollama server</div>
+          </div>
+          <div class="mb-3">
+            <label for="api-key-priority" class="form-label">Priority</label>
+            <input type="number" class="form-control" id="api-key-priority" name="priority" value="1" min="1">
+            <div class="form-text">Lower number = higher priority</div>
+          </div>
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="api-key-active" name="is_active" value="1" checked>
+              <label class="form-check-label" for="api-key-active">Active</label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success me-auto" id="test-modal-api-btn">
+          <i class="fas fa-plug"></i> Test Connection
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="save-api-key-btn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+// Models data (kept for potential future use)
+const modelsByProvider = {{ models|json_encode|raw }};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.getElementById('chatbot-tabs');
+    if (!tabs) {
+        return;
+    }
+
+    const storageKey = 'itxchatbot.admin.activeTab';
+
+    const showTab = (targetSelector) => {
+        if (!targetSelector) {
+            return;
+        }
+
+        const trigger = document.querySelector(`#chatbot-tabs [data-bs-target="${targetSelector}"]`);
+        if (!trigger) {
+            return;
+        }
+
+        if (window.bootstrap && bootstrap.Tab) {
+            bootstrap.Tab.getOrCreateInstance(trigger).show();
+        } else {
+            document.querySelectorAll('#chatbot-tabs .nav-link').forEach((button) => {
+                button.classList.toggle('active', button === trigger);
+            });
+
+            document.querySelectorAll('#chatbot-tab-content .tab-pane').forEach((pane) => {
+                pane.classList.remove('show', 'active');
+            });
+
+            const pane = document.querySelector(targetSelector);
+            if (pane) {
+                pane.classList.add('show', 'active');
+            }
+        }
+    };
+
+    let storedTarget = null;
+    try {
+        storedTarget = window.localStorage.getItem(storageKey);
+    } catch (error) {
+        storedTarget = null;
+    }
+
+    if (storedTarget && !document.querySelector(`#chatbot-tabs [data-bs-target="${storedTarget}"]`)) {
+        storedTarget = null;
+    }
+
+    if (storedTarget && storedTarget !== '#general') {
+        showTab(storedTarget);
+    }
+
+    tabs.addEventListener('shown.bs.tab', (event) => {
+        const target = event.target.getAttribute('data-bs-target');
+        if (!target) {
+            return;
+        }
+
+        try {
+            window.localStorage.setItem(storageKey, target);
+        } catch (error) {
+        }
+    });
+});
+
+// REMOVED: Test API connection for Default AI Configuration (no longer exists)
+// Now using only API Keys Management with Test Connection in modal
+
+// Preview widget position, theme, and icon
+function updatePreview() {
+    const position = document.getElementById('input-position').value;
+    const theme = document.getElementById('input-theme').value;
+    const icon = document.getElementById('input-icon').value;
+    const widget = document.getElementById('preview-widget');
+    const bubble = widget.querySelector('.chatbot-bubble');
+    
+    // Reset classes
+    widget.className = 'chatbot-widget position-absolute';
+    
+    // Add theme class  
+    widget.classList.add('theme-' + theme);
+    
+    // Update icon
+    const iconMap = {
+        'comments': 'fas fa-comments',
+        'robot': 'fas fa-robot',
+        'headset': 'fas fa-headset',
+        'message': 'fas fa-envelope',
+        'chat': 'fas fa-comment-dots',
+        'help': 'fas fa-question-circle',
+        'phone': 'fas fa-phone',
+        'assistant': 'fas fa-user-tie',
+        'brain': 'fas fa-brain',
+        'magic': 'fas fa-magic',
+        'lightning': 'fas fa-bolt',
+        'smile': 'fas fa-smile',
+        'heart': 'fas fa-heart'
+    };
+    
+    bubble.innerHTML = '<i class="' + iconMap[icon] + '"></i>';
+    
+    // Position widget
+    widget.style.right = '';
+    widget.style.left = '';
+    widget.style.top = '';
+    widget.style.bottom = '';
+    
+    if (position.includes('right')) {
+        widget.style.right = '20px';
+    } else {
+        widget.style.left = '20px';
+    }
+    
+    if (position.includes('bottom')) {
+        widget.style.bottom = '20px';
+    } else {
+        widget.style.top = '20px';
+    }
+}
+
+document.getElementById('input-position').addEventListener('change', updatePreview);
+document.getElementById('input-theme').addEventListener('change', updatePreview);
+document.getElementById('input-icon').addEventListener('change', updatePreview);
+
+// Initialize preview
+document.addEventListener('DOMContentLoaded', updatePreview);
+</script>
+
+<script>
+(function() {
+  const decodeUrl = (value) => (value ? value.replace(/&amp;/g, '&') : value);
+
+  class AgentConsole {
+    constructor(root) {
+      this.root = root;
+      this.urls = {
+        conversations: decodeUrl(root.getAttribute('data-conversations-url')),
+        messages: decodeUrl(root.getAttribute('data-messages-url')),
+        send: decodeUrl(root.getAttribute('data-send-url'))
+      };
+      this.pollInterval = parseInt(root.dataset.pollInterval, 10) || 5000;
+      this.text = {
+          emptyList: root.dataset.emptyList || 'No conversations yet.',
+          selectHint: root.dataset.selectConversation || 'Select a conversation to begin.',
+          placeholder: root.dataset.agentPlaceholder || 'Type a reply...',
+          statusReady: root.dataset.statusReady || '',
+          statusSending: root.dataset.statusSending || 'Sending...',
+          statusError: root.dataset.statusError || 'Unable to send message.',
+          threadPrefix: root.dataset.sessionLabel || 'Session',
+          senderCustomer: root.dataset.customerLabel || 'Customer',
+          senderAgent: root.dataset.agentLabel || 'Agent',
+          senderAgentYou: root.dataset.agentYouLabel || 'You',
+          senderBot: root.dataset.botLabel || 'AI',
+          imageLabel: root.dataset.imageLabel || '[Image]',
+          productLinkLabel: root.dataset.productLinkLabel || 'Product link',
+          contactPromptQuestion: root.dataset.contactQuestion || 'Contact options shown to the customer',
+          contactPromptYes: root.dataset.contactYes || 'Talk to a live agent',
+          contactPromptNo: root.dataset.contactNo || 'Keep chatting with the AI',
+          contactPromptNote: root.dataset.contactNote || '',
+          attachmentSelected: root.dataset.attachmentSelected || 'Selected: %s',
+          attachmentRemove: root.dataset.attachmentRemove || 'Delete',
+          ratingTitle: root.dataset.ratingTitle || 'Customer rating',
+          ratingEmpty: root.dataset.ratingEmpty || 'No rating yet.',
+          ratingCommentLabel: root.dataset.ratingComment || 'Feedback',
+          ratingSubmitted: root.dataset.ratingSubmitted || 'Submitted on %s'
+        };
+      this.currentAgentId = parseInt(root.dataset.agentId, 10) || 0;
+
+      this.elements = {
+          conversationList: root.querySelector('#agent-conversation-list'),
+          refreshButton: root.querySelector('#agent-refresh-conversations'),
+          messages: root.querySelector('#agent-thread-messages'),
+          title: root.querySelector('#agent-thread-title'),
+          replyForm: root.querySelector('#agent-reply-form'),
+          replyInput: root.querySelector('#agent-reply-input'),
+          replySubmit: root.querySelector('#agent-reply-submit'),
+          attachmentInput: root.querySelector('#agent-reply-attachment'),
+          attachmentButton: root.querySelector('#agent-reply-attach'),
+          attachmentFeedback: root.querySelector('#agent-reply-attachment-feedback'),
+          attachmentName: root.querySelector('#agent-reply-attachment-name'),
+          attachmentClear: root.querySelector('#agent-reply-attachment-clear'),
+          status: root.querySelector('#agent-reply-status'),
+          ratingContainer: root.querySelector('#agent-thread-rating'),
+          ratingStars: root.querySelector('#agent-thread-rating-stars'),
+          ratingTitle: root.querySelector('#agent-thread-rating-label'),
+          ratingComment: root.querySelector('#agent-thread-rating-comment'),
+          ratingCommentLabel: root.querySelector('#agent-thread-rating-comment-label'),
+          ratingMeta: root.querySelector('#agent-thread-rating-meta')
+        };
+
+      this.sessionState = {};
+      this.activeSession = null;
+      this.loadingConversations = false;
+      this.loadingMessages = false;
+      this.pollTimer = null;
+
+      this.init();
+    }
+
+    init() {
+      this.setFormDisabled(true);
+      this.renderRatingPanel(null);
+
+      if (this.elements.replyInput) {
+        this.elements.replyInput.placeholder = this.text.placeholder;
+      }
+
+      if (this.elements.refreshButton) {
+        this.elements.refreshButton.addEventListener('click', () => this.loadConversations(true));
+      }
+
+      if (this.elements.replySubmit) {
+        this.elements.replySubmit.addEventListener('click', (event) => {
+          event.preventDefault();
+          this.sendReply();
+        });
+      }
+
+      if (this.elements.replyInput) {
+        this.elements.replyInput.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            this.sendReply();
+          }
+        });
+      }
+
+      if (this.elements.attachmentButton && this.elements.attachmentInput) {
+        this.elements.attachmentButton.addEventListener('click', () => {
+          if (this.elements.attachmentButton.disabled) {
+            return;
+          }
+          this.elements.attachmentInput.click();
+        });
+      }
+
+      if (this.elements.attachmentInput) {
+        this.elements.attachmentInput.addEventListener('change', () => this.onAttachmentChange());
+      }
+
+      if (this.elements.attachmentClear) {
+        this.elements.attachmentClear.addEventListener('click', (event) => {
+          event.preventDefault();
+          this.clearAttachment();
+        });
+        this.elements.attachmentClear.textContent = this.text.attachmentRemove;
+      }
+
+      this.clearAttachment();
+
+      this.clearMessages();
+      this.loadConversations(true);
+      this.startPolling();
+    }
+
+    loadConversations() {
+      if (this.loadingConversations || !this.urls.conversations) {
+        return;
+      }
+
+      this.loadingConversations = true;
+
+      fetch(this.urls.conversations, { credentials: 'same-origin' })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data && data.success) {
+            this.renderConversationList(data.conversations || []);
+          }
+        })
+        .catch((error) => {
+          console.error('Failed to load conversations:', error);
+        })
+        .finally(() => {
+          this.loadingConversations = false;
+        });
+    }
+
+    renderConversationList(conversations) {
+      const list = this.elements.conversationList;
+      if (!list) {
+        return;
+      }
+
+      list.innerHTML = '';
+
+      if (!conversations.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-muted small p-3';
+        empty.dataset.empty = 'true';
+        empty.textContent = this.text.emptyList;
+        list.appendChild(empty);
+        return;
+      }
+
+      conversations.forEach((conversation) => {
+        if (!this.sessionState[conversation.session_id]) {
+          this.sessionState[conversation.session_id] = { lastId: 0 };
+        }
+
+        const state = this.sessionState[conversation.session_id];
+        state.displayName = conversation.customer_name || conversation.session_id || '';
+        state.rating = conversation.rating || null;
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'list-group-item list-group-item-action agent-conversation-item';
+        item.dataset.sessionId = conversation.session_id;
+        item.dataset.displayName = state.displayName;
+
+        if (conversation.session_id === this.activeSession) {
+          item.classList.add('active');
+        }
+
+        item.innerHTML = this.buildConversationMarkup(conversation);
+        item.addEventListener('click', () => this.selectConversation(conversation.session_id));
+
+        list.appendChild(item);
+      });
+
+      if (this.activeSession) {
+        const stillExists = conversations.some((c) => c.session_id === this.activeSession);
+        if (!stillExists) {
+          this.activeSession = null;
+          if (this.elements.title) {
+            this.elements.title.textContent = this.text.selectHint;
+          }
+          this.setFormDisabled(true);
+          this.clearMessages();
+          this.clearAttachment();
+          this.renderRatingPanel(null);
+        } else if (this.elements.title) {
+          const activeState = this.sessionState[this.activeSession] || { displayName: '' };
+          const displayName = activeState.displayName || this.activeSession;
+          this.elements.title.textContent = `${this.text.threadPrefix}: ${displayName}`;
+          this.renderRatingPanel(activeState.rating || null);
+        }
+      } else {
+        this.renderRatingPanel(null);
+      }
+    }
+
+    buildConversationMarkup(conversation) {
+      const sessionId = this.escapeHtml(conversation.session_id || '');
+      const customerName = this.escapeHtml(conversation.customer_name || '');
+      const displayLabel = customerName || sessionId;
+      const messageType = (conversation.message_type || conversation.type || '').toLowerCase();
+      const isImage = messageType === 'image' || Boolean(conversation.attachment);
+      const rawSnippet = isImage
+        ? (conversation.last_message ? conversation.last_message : this.text.imageLabel)
+        : (conversation.last_message || '');
+      const snippetText = this.formatSnippet(rawSnippet || (isImage ? this.text.imageLabel : ''));
+      const snippet = this.escapeHtml(snippetText);
+      const time = this.escapeHtml(conversation.time || '');
+      const pending = Number(conversation.pending_user_messages || 0);
+      const snippetIcon = isImage ? '<i class="fas fa-image me-1"></i>' : '';
+      const ratingBlock = this.renderConversationRating(conversation.rating || null);
+
+      const badge = pending > 0
+        ? `<span class="badge bg-warning text-dark agent-conversation-pending">${pending}</span>`
+        : '';
+
+      return `
+        <div class="d-flex justify-content-between align-items-center w-100">
+          <div class="me-2">
+            <div class="agent-conversation-session">${displayLabel}</div>
+            <div class="agent-conversation-snippet text-muted small">${snippetIcon}${snippet}</div>
+            ${ratingBlock}
+          </div>
+          <div class="text-end">
+            <div class="agent-conversation-time text-muted small">${time}</div>
+            ${badge}
+          </div>
+        </div>
+      `;
+    }
+
+    renderConversationRating(rating) {
+      const hasScore = rating && Number(rating.score) > 0;
+      const stars = hasScore ? this.buildRatingStars(rating.score, 'agent-conversation-star') : '';
+      const visibility = hasScore ? '' : ' style="display:none;"';
+      return `<div class="agent-conversation-rating" data-rating-holder${visibility}>${stars}</div>`;
+    }
+
+    renderRatingPanel(rating) {
+      if (!this.elements.ratingContainer) {
+        return;
+      }
+
+      if (this.elements.ratingTitle && this.text.ratingTitle) {
+        this.elements.ratingTitle.textContent = this.text.ratingTitle;
+      }
+
+      if (this.elements.ratingCommentLabel && this.text.ratingCommentLabel) {
+        this.elements.ratingCommentLabel.textContent = this.text.ratingCommentLabel;
+      }
+
+      if (!rating || !Number(rating.score)) {
+        this.elements.ratingContainer.hidden = true;
+        if (this.elements.ratingStars) {
+          this.elements.ratingStars.innerHTML = '';
+        }
+        if (this.elements.ratingComment) {
+          this.elements.ratingComment.textContent = this.text.ratingEmpty || '';
+          this.elements.ratingComment.classList.add('text-muted');
+        }
+        if (this.elements.ratingMeta) {
+          this.elements.ratingMeta.textContent = '';
+        }
+        return;
+      }
+
+      this.elements.ratingContainer.hidden = false;
+
+      if (this.elements.ratingStars) {
+        this.elements.ratingStars.innerHTML = this.buildRatingStars(rating.score, 'agent-rating-star');
+      }
+
+      if (this.elements.ratingComment) {
+        const comment = rating.comment && rating.comment.trim() ? rating.comment : this.text.ratingEmpty || '';
+        this.elements.ratingComment.textContent = comment;
+        this.elements.ratingComment.classList.toggle('text-muted', !rating.comment);
+      }
+
+      if (this.elements.ratingMeta) {
+        const formatted = this.formatDateTime(rating.date_added || rating.date_modified || '');
+        if (formatted) {
+          const template = this.text.ratingSubmitted || '';
+          this.elements.ratingMeta.textContent = template.includes('%s')
+            ? template.replace('%s', formatted)
+            : `${template} ${formatted}`.trim();
+        } else {
+          this.elements.ratingMeta.textContent = '';
+        }
+      }
+    }
+
+    ratingEquals(current, next) {
+      if (!current && !next) {
+        return true;
+      }
+      if (!current || !next) {
+        return false;
+      }
+
+      const scoreA = Number(current.score) || 0;
+      const scoreB = Number(next.score) || 0;
+      if (scoreA !== scoreB) {
+        return false;
+      }
+
+      const commentA = (current.comment || '').trim();
+      const commentB = (next.comment || '').trim();
+      if (commentA !== commentB) {
+        return false;
+      }
+
+      const timestampA = current.date_added || current.date_modified || '';
+      const timestampB = next.date_added || next.date_modified || '';
+      return timestampA === timestampB;
+    }
+
+    selectConversation(sessionId) {
+      if (!sessionId || this.activeSession === sessionId) {
+        return;
+      }
+
+      this.activeSession = sessionId;
+
+      if (!this.sessionState[sessionId]) {
+        this.sessionState[sessionId] = { lastId: 0 };
+      }
+      const state = this.sessionState[sessionId];
+
+      this.updateActiveConversationItem();
+
+      if (this.elements.title) {
+        const displayName = state.displayName || sessionId;
+        this.elements.title.textContent = `${this.text.threadPrefix}: ${displayName}`;
+      }
+
+      this.renderRatingPanel(state.rating || null);
+      this.setFormDisabled(false);
+      this.setStatus(this.text.statusReady);
+      this.clearMessages();
+      this.clearAttachment();
+      this.loadMessages(sessionId, true);
+    }
+
+    updateActiveConversationItem() {
+      const list = this.elements.conversationList;
+      if (!list) {
+        return;
+      }
+
+      const items = list.querySelectorAll('.agent-conversation-item');
+      items.forEach((item) => {
+        item.classList.toggle('active', item.dataset.sessionId === this.activeSession);
+      });
+    }
+
+    loadMessages(sessionId, replace = false) {
+      if (!sessionId || !this.urls.messages || this.loadingMessages) {
+        return;
+      }
+
+      const state = this.sessionState[sessionId] || { lastId: 0 };
+      const lastId = replace ? 0 : state.lastId;
+
+      const url = new URL(this.urls.messages, window.location.origin);
+      url.searchParams.set('session_id', sessionId);
+      if (lastId > 0) {
+        url.searchParams.set('last_id', lastId);
+      }
+
+      this.loadingMessages = true;
+
+      fetch(url.toString(), { credentials: 'same-origin' })
+        .then((response) => response.json())
+        .then((data) => {
+          if (sessionId !== this.activeSession) {
+            return;
+          }
+
+          if (data && data.success && Array.isArray(data.messages)) {
+            this.renderMessages(data.messages, replace || lastId === 0);
+
+            const latest = parseInt(data.last_id, 10);
+            if (!Number.isNaN(latest)) {
+              this.sessionState[sessionId].lastId = latest;
+            }
+
+            if (data.rating) {
+              const previousRating = this.sessionState[sessionId].rating || null;
+              this.sessionState[sessionId].rating = data.rating;
+              if (!this.ratingEquals(previousRating, data.rating)) {
+                this.loadConversations(true);
+              }
+              if (sessionId === this.activeSession) {
+                this.renderRatingPanel(data.rating);
+              }
+            } else if (sessionId === this.activeSession) {
+              this.renderRatingPanel(this.sessionState[sessionId].rating || null);
+            }
+          }
+        })
+        .catch((error) => {
+          console.error('Failed to load conversation messages:', error);
+        })
+        .finally(() => {
+          this.loadingMessages = false;
+        });
+    }
+
+    renderMessages(messages, replace = false) {
+      const container = this.elements.messages;
+      if (!container) {
+        return;
+      }
+
+      if (replace) {
+        container.innerHTML = '';
+      }
+
+      if (!messages.length && !container.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-muted small';
+        empty.dataset.empty = 'true';
+        empty.textContent = this.text.selectHint;
+        container.appendChild(empty);
+        return;
+      }
+
+      const emptyPlaceholder = container.querySelector('[data-empty]');
+      if (emptyPlaceholder) {
+        emptyPlaceholder.remove();
+      }
+
+      messages.forEach((message) => this.appendMessage(message));
+      this.scrollMessagesToBottom();
+    }
+
+    appendMessage(message) {
+      const container = this.elements.messages;
+      if (!container) {
+        return;
+      }
+
+      const wrapper = document.createElement('div');
+      wrapper.classList.add('agent-thread-message');
+
+      if (message.sender === 'agent') {
+        wrapper.classList.add('agent-thread-message-agent');
+      } else if (message.sender === 'user') {
+        wrapper.classList.add('agent-thread-message-user');
+      } else {
+        wrapper.classList.add('agent-thread-message-bot');
+      }
+
+      const avatar = document.createElement('div');
+      avatar.classList.add('agent-thread-avatar');
+      avatar.classList.add(this.resolveAvatarClass(message));
+      avatar.innerHTML = `<i class="${this.resolveSenderIcon(message)}"></i>`;
+
+      const bubble = document.createElement('div');
+      bubble.classList.add('agent-thread-bubble');
+
+      const messageType = (message.type || message.message_type || 'text').toLowerCase();
+      const attachmentUrl = message.attachment_url
+        || (typeof message.attachment === 'string' && /^https?:\/\//i.test(message.attachment) ? message.attachment : null);
+      const hasImage = Boolean(attachmentUrl) && messageType === 'image';
+
+      if (hasImage) {
+        const media = document.createElement('div');
+        media.classList.add('agent-thread-media');
+
+        const link = document.createElement('a');
+        link.href = attachmentUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.classList.add('agent-thread-image-link');
+
+        const labelSource = (message.message || '').toString().trim();
+        const imageLabel = labelSource !== '' ? labelSource : this.text.imageLabel;
+        if (imageLabel) {
+          link.title = imageLabel;
+        }
+
+        const image = document.createElement('img');
+        image.src = attachmentUrl;
+        image.alt = imageLabel || '';
+        image.classList.add('agent-thread-image');
+
+        link.appendChild(image);
+        media.appendChild(link);
+        bubble.appendChild(media);
+      }
+
+      const hasText = Boolean(message.message);
+      if (hasText) {
+        const textBlock = document.createElement('div');
+        textBlock.classList.add('agent-thread-text');
+        textBlock.innerHTML = this.formatMessageContent(message.message || '');
+        bubble.appendChild(textBlock);
+      } else if (hasImage) {
+        const placeholder = document.createElement('div');
+        placeholder.classList.add('agent-thread-text', 'text-muted');
+        placeholder.textContent = this.text.imageLabel;
+        bubble.appendChild(placeholder);
+      }
+
+      const timeBlock = document.createElement('div');
+      timeBlock.classList.add('agent-thread-time');
+      timeBlock.textContent = message.time || this.formatTime(message.date_added);
+
+      bubble.appendChild(timeBlock);
+
+      if (message.sender === 'agent') {
+        wrapper.appendChild(bubble);
+        wrapper.appendChild(avatar);
+      } else {
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubble);
+      }
+
+      container.appendChild(wrapper);
+    }
+
+    formatMessageContent(content) {
+      if (content === null || content === undefined) {
+        return '';
+      }
+
+      const linkTokens = [];
+      const actionTokens = [];
+      let working = String(content).replace(/\r\n/g, '\n');
+
+      working = working.replace(/\[\[itx_product_link\|([A-Za-z0-9+/=]+)\|([A-Za-z0-9+/=]+)\]\]/gi, (match, encodedUrl, encodedLabel) => {
+        const url = this.decodeBase64(encodedUrl);
+        const label = this.decodeBase64(encodedLabel);
+
+        if (!url) {
+          return match;
+        }
+
+        const token = `__ITX_LINK_${linkTokens.length}__`;
+        linkTokens.push({
+          token,
+          url,
+          label: label && label.trim() ? label : (this.text.productLinkLabel || 'Product link')
+        });
+
+        return token;
+      });
+
+      working = working.replace(/\[\[itx_contact_prompt(?:\|[A-Za-z0-9_-]+)?\]\]/gi, () => {
+        const token = `__ITX_ACTION_${actionTokens.length}__`;
+        actionTokens.push({ token, type: 'contact_prompt' });
+        return token;
+      });
+
+      working = this.escapeHtml(working)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+
+      if (linkTokens.length) {
+        linkTokens.forEach(({ token, url, label }) => {
+          const safeUrl = this.sanitizeLinkUrl(url);
+          const displayLabel = label && label.trim() ? label : (this.text.productLinkLabel || 'Product link');
+          const linkHtml = `<a href="${this.escapeAttribute(safeUrl)}" class="agent-product-link" target="_blank" rel="noopener noreferrer">${this.escapeHtml(displayLabel)}</a>`;
+          const regex = new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+          working = working.replace(regex, linkHtml);
+        });
+      }
+
+      if (actionTokens.length) {
+        actionTokens.forEach(({ token, type }) => {
+          if (type !== 'contact_prompt') {
+            return;
+          }
+
+          const parts = [
+            '<div class="agent-thread-action-card" data-agent-contact-card="true">',
+            `<div class="agent-thread-action-title">${this.escapeHtml(this.text.contactPromptQuestion || '')}</div>`,
+            '<div class="agent-thread-action-options">',
+            `<span class="agent-thread-action-chip chip-yes">${this.escapeHtml(this.text.contactPromptYes || '')}</span>`,
+            `<span class="agent-thread-action-chip chip-yes"> or </span>`,
+            `<span class="agent-thread-action-chip chip-no">${this.escapeHtml(this.text.contactPromptNo || '')}</span>`,
+            '</div>'
+          ];
+
+          if (this.text.contactPromptNote) {
+            parts.push(`<div class="agent-thread-action-note">${this.escapeHtml(this.text.contactPromptNote)}</div>`);
+          }
+
+          parts.push('</div>');
+
+          const html = parts.join('');
+          const regex = new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+          working = working.replace(regex, html);
+        });
+      }
+
+      return working;
+    }
+
+    onAttachmentChange() {
+      if (!this.elements.attachmentInput) {
+        return;
+      }
+
+      const [file] = this.elements.attachmentInput.files || [];
+      if (file) {
+        const template = this.text.attachmentSelected || 'Selected: %s';
+        const label = template.includes('%s') ? template.replace('%s', file.name) : `${template} ${file.name}`;
+
+        if (this.elements.attachmentName) {
+          this.elements.attachmentName.textContent = label;
+        }
+
+        if (this.elements.attachmentFeedback) {
+          this.elements.attachmentFeedback.hidden = false;
+        }
+
+        if (this.elements.attachmentClear) {
+          this.elements.attachmentClear.disabled = false;
+        }
+      } else {
+        this.clearAttachment();
+      }
+    }
+
+    clearAttachment() {
+      if (this.elements.attachmentInput) {
+        this.elements.attachmentInput.value = '';
+      }
+
+      if (this.elements.attachmentFeedback) {
+        this.elements.attachmentFeedback.hidden = true;
+      }
+
+      if (this.elements.attachmentName) {
+        this.elements.attachmentName.textContent = '';
+      }
+
+      if (this.elements.attachmentClear) {
+        this.elements.attachmentClear.disabled = true;
+      }
+    }
+
+    resolveAvatarClass(message) {
+      if (message.sender === 'agent') {
+        return 'agent-thread-avatar-agent';
+      }
+      if (message.sender === 'user') {
+        return 'agent-thread-avatar-user';
+      }
+      return 'agent-thread-avatar-bot';
+    }
+
+    resolveSenderIcon(message) {
+      if (message.sender === 'agent') {
+        return 'fas fa-headset';
+      }
+      if (message.sender === 'user') {
+        return 'fas fa-user';
+      }
+      return 'fas fa-robot';
+    }
+
+    sendReply() {
+      if (!this.activeSession || !this.urls.send) {
+        return;
+      }
+
+      const message = this.elements.replyInput ? this.elements.replyInput.value.trim() : '';
+      const attachmentFile = this.elements.attachmentInput && this.elements.attachmentInput.files
+        ? this.elements.attachmentInput.files[0]
+        : null;
+
+      if (!message && !attachmentFile) {
+        return;
+      }
+
+      this.setFormDisabled(true);
+      this.setStatus(this.text.statusSending);
+
+      const formData = new FormData();
+      formData.append('session_id', this.activeSession);
+      if (message) {
+        formData.append('message', message);
+      }
+      if (attachmentFile) {
+        formData.append('attachment', attachmentFile);
+      }
+
+      fetch(this.urls.send, {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin'
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data || !data.success || !data.message) {
+            throw new Error(data && data.error ? data.error : 'Failed to send message');
+          }
+
+          if (this.elements.replyInput) {
+            this.elements.replyInput.value = '';
+          }
+          this.clearAttachment();
+
+          if (this.activeSession) {
+            this.appendMessage(data.message);
+            this.scrollMessagesToBottom();
+
+            const latest = parseInt(data.message.id, 10);
+            if (!Number.isNaN(latest) && this.sessionState[this.activeSession]) {
+              this.sessionState[this.activeSession].lastId = latest;
+            }
+          }
+
+          this.setStatus(this.text.statusReady);
+          this.loadConversations(true);
+        })
+        .catch((error) => {
+          console.error('Failed to send agent reply:', error);
+          const errorMessage = (error && error.message) ? error.message : this.text.statusError;
+          this.setStatus(errorMessage, true);
+        })
+        .finally(() => {
+          this.setFormDisabled(false);
+        });
+    }
+
+    setFormDisabled(disabled) {
+      if (this.elements.replyInput) {
+        this.elements.replyInput.disabled = disabled;
+      }
+      if (this.elements.replySubmit) {
+        this.elements.replySubmit.disabled = disabled;
+      }
+      if (this.elements.attachmentButton) {
+        this.elements.attachmentButton.disabled = disabled;
+      }
+      if (this.elements.attachmentInput) {
+        this.elements.attachmentInput.disabled = disabled;
+      }
+      if (this.elements.attachmentClear) {
+        const hasFile = Boolean(this.elements.attachmentInput && this.elements.attachmentInput.files && this.elements.attachmentInput.files.length);
+        this.elements.attachmentClear.disabled = disabled || !hasFile;
+      }
+    }
+
+    setStatus(text, isError = false) {
+      if (!this.elements.status) {
+        return;
+      }
+
+      this.elements.status.textContent = text || '';
+      this.elements.status.classList.toggle('text-danger', Boolean(isError));
+    }
+
+    clearMessages() {
+      const container = this.elements.messages;
+      if (!container) {
+        return;
+      }
+
+      container.innerHTML = '';
+
+      const empty = document.createElement('div');
+      empty.className = 'text-muted small';
+      empty.dataset.empty = 'true';
+      empty.textContent = this.text.selectHint;
+      container.appendChild(empty);
+    }
+
+    startPolling() {
+      if (this.pollTimer || !this.pollInterval) {
+        return;
+      }
+
+      this.pollTimer = window.setInterval(() => {
+        this.loadConversations();
+        if (this.activeSession) {
+          this.loadMessages(this.activeSession);
+        }
+      }, this.pollInterval);
+    }
+
+    stopPolling() {
+      if (this.pollTimer) {
+        window.clearInterval(this.pollTimer);
+        this.pollTimer = null;
+      }
+    }
+
+    scrollMessagesToBottom() {
+      if (!this.elements.messages) {
+        return;
+      }
+
+      this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
+    }
+
+    formatSnippet(value) {
+      if (!value) {
+        return '';
+      }
+
+      const cleaned = value.replace(/\s+/g, ' ').trim();
+      return cleaned.length <= 80 ? cleaned : `${cleaned.slice(0, 77)}â€¦`;
+    }
+
+    buildRatingStars(score, starClass = 'agent-rating-star') {
+      const value = Math.max(0, Math.min(5, parseInt(score, 10) || 0));
+      const icons = [];
+      for (let i = 1; i <= 5; i += 1) {
+        const filled = i <= value;
+        const iconClass = filled ? 'fas fa-star' : 'far fa-star';
+        icons.push(`<i class="${starClass} ${iconClass}${filled ? ' is-filled' : ''}"></i>`);
+      }
+      return icons.join('');
+    }
+    formatTime(value) {
+      const date = value ? new Date(value) : new Date();
+      if (Number.isNaN(date.getTime())) {
+        return '';
+      }
+
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      return `${hours}:${minutes}`;
+    }
+
+    formatDateTime(value) {
+      if (!value) {
+        return '';
+      }
+
+      const normalized = typeof value === 'string' ? value.replace(' ', 'T') : value;
+      const date = new Date(normalized);
+      if (Number.isNaN(date.getTime())) {
+        return typeof value === 'string' ? value : '';
+      }
+
+      const day = date.getDate().toString().padStart(2, '0');
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const year = date.getFullYear();
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+
+      return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    sanitizeLinkUrl(value) {
+      if (!value) {
+        return '#';
+      }
+
+      const trimmed = value.trim();
+      if (/^(https?:\/\/|\/)/i.test(trimmed)) {
+        return trimmed;
+      }
+
+      return `/${trimmed.replace(/^\/*/, '')}`;
+    }
+
+    escapeAttribute(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    decodeBase64(value) {
+      if (!value) {
+        return '';
+      }
+
+      try {
+        const binary = window.atob(value);
+        try {
+          return decodeURIComponent(binary.split('').map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`).join(''));
+        } catch (innerError) {
+          return binary;
+        }
+      } catch (error) {
+        return '';
+      }
+    }
+
+    escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = document.getElementById('agent-console-root');
+    if (root) {
+      window.itxAgentConsole = new AgentConsole(root);
+    }
+  });
+  
+  // API Keys Management
+  window.apiKeysManager = {
+    modal: null,
+    formModal: null,
+    
+    init() {
+      this.formModal = new bootstrap.Modal(document.getElementById('apiKeyFormModal'));
+      this.bindEvents();
+      // Load API keys when AI Config tab is shown
+      this.loadApiKeys();
+    },
+    
+    bindEvents() {
+      document.getElementById('add-api-key-btn').addEventListener('click', () => {
+        this.showFormModal();
+      });
+      
+      document.getElementById('save-api-key-btn').addEventListener('click', () => {
+        this.saveApiKey();
+      });
+      
+      // Provider change handler for modal
+      document.getElementById('api-key-provider').addEventListener('change', (e) => {
+        this.updateModalFields(e.target.value);
+      });
+      
+      // Test API connection in modal
+      document.getElementById('test-modal-api-btn').addEventListener('click', () => {
+        this.testApiConnection();
+      });
+      
+      // Reload API keys when AI Config tab is shown
+      const aiConfigTab = document.getElementById('ai-config-tab');
+      if (aiConfigTab) {
+        aiConfigTab.addEventListener('shown.bs.tab', () => {
+          this.loadApiKeys();
+        });
+      }
+    },
+    
+    updateModalFields(provider) {
+      const apiKeyRow = document.getElementById('modal-api-key-row');
+      const cloudflareRow = document.getElementById('modal-cloudflare-account-row');
+      const ollamaRow = document.getElementById('modal-ollama-server-row');
+      const apiKeyInput = document.getElementById('api-key-value');
+      
+      // Reset visibility
+      apiKeyRow.style.display = '';
+      cloudflareRow.style.display = 'none';
+      ollamaRow.style.display = 'none';
+      
+      // Update based on provider
+      if (provider === 'ollama') {
+        // Ollama: hide API key, show Ollama server URL
+        apiKeyRow.style.display = 'none';
+        ollamaRow.style.display = '';
+        apiKeyInput.removeAttribute('required');
+      } else if (provider === 'cloudflare') {
+        // Cloudflare: show API key and Cloudflare Account ID
+        cloudflareRow.style.display = '';
+        apiKeyInput.setAttribute('required', 'required');
+      } else {
+        // OpenAI, Claude, Gemini: only show API key
+        apiKeyInput.setAttribute('required', 'required');
+      }
+    },
+    
+    testApiConnection() {
+      const provider = document.getElementById('api-key-provider').value;
+      const apiKey = document.getElementById('api-key-value').value;
+      const model = document.getElementById('api-key-model').value;
+      const btn = document.getElementById('test-modal-api-btn');
+      const originalText = btn.innerHTML;
+      
+      // Validation
+      if (!provider || !model) {
+        alert('❌ Please fill in Provider and Model fields.');
+        return;
+      }
+      
+      // Check API key requirement for providers that need it
+      if (provider !== 'ollama' && !apiKey) {
+        alert('❌ API Key is required for ' + provider + ' provider.');
+        return;
+      }
+      
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+      
+      const formData = new FormData();
+      formData.append('api_provider', provider);
+      formData.append('api_key', apiKey);
+      formData.append('model', model);
+      formData.append('user_token', '{{ user_token }}');
+      
+      // Add provider-specific fields
+      if (provider === 'cloudflare') {
+        const accountId = document.getElementById('api-key-cloudflare-account').value;
+        if (!accountId) {
+          alert('❌ Cloudflare Account ID is required for Cloudflare Workers AI.');
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+          return;
+        }
+        formData.append('cloudflare_account_id', accountId);
+      } else if (provider === 'ollama') {
+        const serverUrl = document.getElementById('api-key-ollama-server').value;
+        formData.append('ollama_server_url', serverUrl || 'http://100.107.114.122:11434');
+      }
+      
+      fetch('{{ test_api }}', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('✅ ' + data.success);
+        } else {
+          alert('❌ ' + (data.error || 'Unknown error occurred'));
+        }
+      })
+      .catch(error => {
+        alert('❌ Connection failed: ' + error.message);
+      })
+      .finally(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      });
+    },
+    
+    showFormModal(apiKey = null) {
+      const form = document.getElementById('api-key-form');
+      form.reset();
+      
+      if (apiKey) {
+        document.getElementById('apiKeyFormModalLabel').textContent = 'Edit API Key';
+        document.getElementById('api-key-id').value = apiKey.api_key_id;
+        document.getElementById('api-key-name').value = apiKey.name;
+        document.getElementById('api-key-provider').value = apiKey.provider;
+        document.getElementById('api-key-model').value = apiKey.model || '';
+        document.getElementById('api-key-value').value = apiKey.api_key || '';
+        document.getElementById('api-key-priority').value = apiKey.priority;
+        document.getElementById('api-key-active').checked = apiKey.is_active == 1;
+        
+        // Populate provider-specific fields
+        document.getElementById('api-key-cloudflare-account').value = apiKey.cloudflare_account_id || '';
+        document.getElementById('api-key-ollama-server').value = apiKey.ollama_server_url || 'http://localhost:11434';
+      } else {
+        document.getElementById('apiKeyFormModalLabel').textContent = 'Add API Key';
+        document.getElementById('api-key-id').value = '0';
+        document.getElementById('api-key-ollama-server').value = 'http://localhost:11434';
+      }
+      
+      // Update field visibility based on provider
+      this.updateModalFields(document.getElementById('api-key-provider').value);
+      
+      this.formModal.show();
+    },
+    
+    async loadApiKeys() {
+      const tbody = document.getElementById('api-keys-tbody');
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+      
+      try {
+        const response = await fetch('index.php?route=extension/itxchatbot/module/itxchatbot|getApiKeys&user_token={{ user_token }}');
+        const data = await response.json();
+        
+        if (data.success && data.api_keys) {
+          this.renderApiKeys(data.api_keys);
+        } else {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Failed to load API keys</td></tr>';
+        }
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Error: ' + error.message + '</td></tr>';
+      }
+    },
+    
+    renderApiKeys(apiKeys) {
+      const tbody = document.getElementById('api-keys-tbody');
+      
+      if (apiKeys.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No API keys found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = apiKeys.map(key => `
+        <tr>
+          <td>${this.escapeHtml(key.name)}</td>
+          <td><span class="badge bg-primary">${this.escapeHtml(key.provider)}</span></td>
+          <td>${this.escapeHtml(key.model || '-')}</td>
+          <td>${key.priority}</td>
+          <td>
+            <span class="badge ${key.is_active == 1 ? 'bg-success' : 'bg-secondary'}">
+              ${key.is_active == 1 ? 'Yes' : 'No'}
+            </span>
+          </td>
+          <td>
+            <span class="badge ${key.is_exhausted == 1 ? 'bg-danger' : 'bg-success'}">
+              ${key.is_exhausted == 1 ? 'Yes' : 'No'}
+            </span>
+          </td>
+          <td>${key.last_used_at || '-'}</td>
+          <td>
+            ${key.last_error ? '<small class="text-danger">' + this.escapeHtml(key.last_error.substring(0, 50)) + '...</small>' : '-'}
+          </td>
+          <td>
+            <button class="btn btn-sm btn-primary" onclick="apiKeysManager.editApiKey(${key.api_key_id})">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="apiKeysManager.deleteApiKey(${key.api_key_id})">
+              <i class="fas fa-trash"></i>
+            </button>
+            ${key.is_exhausted == 1 ? `
+              <button class="btn btn-sm btn-warning" onclick="apiKeysManager.resetExhausted(${key.api_key_id})">
+                <i class="fas fa-redo"></i> Reset
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('');
+    },
+    
+    async editApiKey(apiKeyId) {
+      try {
+        const response = await fetch(`index.php?route=extension/itxchatbot/module/itxchatbot|getApiKey&user_token={{ user_token }}&api_key_id=${apiKeyId}`);
+        const data = await response.json();
+        
+        if (data.success && data.api_key) {
+          this.showFormModal(data.api_key);
+        } else {
+          alert('Failed to load API key');
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    },
+    
+    async saveApiKey() {
+      const form = document.getElementById('api-key-form');
+      const formData = new FormData(form);
+      
+      const btn = document.getElementById('save-api-key-btn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      
+      try {
+        const response = await fetch('index.php?route=extension/itxchatbot/module/itxchatbot|saveApiKey&user_token={{ user_token }}', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          this.formModal.hide();
+          this.loadApiKeys();
+          alert('API Key saved successfully');
+        } else {
+          alert('Failed to save: ' + (data.error || 'Unknown error'));
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    },
+    
+    async deleteApiKey(apiKeyId) {
+      if (!confirm('Are you sure you want to delete this API key?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch('index.php?route=extension/itxchatbot/module/itxchatbot|deleteApiKey&user_token={{ user_token }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `api_key_id=${apiKeyId}`
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          this.loadApiKeys();
+          alert('API Key deleted successfully');
+        } else {
+          alert('Failed to delete: ' + (data.error || 'Unknown error'));
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    },
+    
+    async resetExhausted(apiKeyId) {
+      try {
+        const response = await fetch('index.php?route=extension/itxchatbot/module/itxchatbot|resetExhausted&user_token={{ user_token }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `api_key_id=${apiKeyId}`
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          this.loadApiKeys();
+          alert('API Key reset successfully');
+        } else {
+          alert('Failed to reset: ' + (data.error || 'Unknown error'));
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    },
+    
+    escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  };
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    window.apiKeysManager.init();
+  });
+})();
+</script>
+
+<style>
+.chatbot-widget {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.chatbot-bubble {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+}
+
+.theme-blue .chatbot-bubble { background: #007bff; }
+.theme-green .chatbot-bubble { background: #28a745; }
+.theme-purple .chatbot-bubble { background: #6f42c1; }
+.theme-orange .chatbot-bubble { background: #fd7e14; }
+.theme-red .chatbot-bubble { background: #dc3545; }
+.theme-pink .chatbot-bubble { background: #e83e8c; }
+.theme-cyan .chatbot-bubble { background: #17a2b8; }
+.theme-teal .chatbot-bubble { background: #20c997; }
+.theme-indigo .chatbot-bubble { background: #6610f2; }
+.theme-yellow .chatbot-bubble { background: #ffc107; color: #212529; }
+.theme-dark .chatbot-bubble { background: #343a40; }
+
+.chatbot-widget:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+</style>
+
+{{ footer }}
+

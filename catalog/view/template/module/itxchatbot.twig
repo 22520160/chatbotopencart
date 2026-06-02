@@ -1,0 +1,257 @@
+{% set icon_map = {
+  'comments': 'fas fa-comments',
+  'robot': 'fas fa-robot', 
+  'headset': 'fas fa-headset',
+  'message': 'fas fa-envelope',
+  'chat': 'fas fa-comment-dots',
+  'help': 'fas fa-question-circle',
+  'phone': 'fas fa-phone',
+  'assistant': 'fas fa-user-tie',
+  'brain': 'fas fa-brain',
+  'magic': 'fas fa-magic',
+  'lightning': 'fas fa-bolt',
+  'smile': 'fas fa-smile',
+  'heart': 'fas fa-heart'
+} %}
+
+<div id="aichatbot-container" class="aichatbot-container position-{{ position }} theme-{{ theme }}">
+  <!-- Chat Button -->
+  <div id="aichatbot-button" class="aichatbot-button">
+    <i class="{{ icon_map[icon] }}"></i>
+    <span class="aichatbot-notification" id="aichatbot-notification" style="display: none;">1</span>
+  </div>
+
+  <!-- Chat Window -->
+  <div id="aichatbot-window" class="aichatbot-window" style="display: none;">
+    <!-- Header -->
+    <div class="aichatbot-header">
+      <div class="aichatbot-title">
+        <i id="aichatbot-title-icon" class="fas fa-robot"></i>
+        <span id="aichatbot-title-text">{{ text_ai_title }}</span>
+      </div>
+      <div class="aichatbot-controls">
+        {% if language_options %}
+        <div class="aichatbot-language-toggle" role="group" aria-label="Language selection">
+          {% for option in language_options %}
+          <button type="button" class="aichatbot-language-btn{% if option.code == language_code %} active{% endif %}" data-language="{{ option.code }}" title="{{ option.label|e('html_attr') }}">
+            {{ option.short_label }}
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <button id="aichatbot-minimize" class="aichatbot-btn-minimize">
+          <i class="fas fa-minus"></i>
+        </button>
+        <button id="aichatbot-close" class="aichatbot-btn-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="aichatbot-mode-toggle">
+      <button id="aichatbot-mode-bot" class="active">
+        <i class="fas fa-robot"></i>
+        <span>{{ text_ai_mode }}</span>
+      </button>
+      <button id="aichatbot-mode-agent" class="is-hidden" disabled>
+        <i class="fas fa-headset"></i>
+        <span>{{ text_agent_mode }}</span>
+      </button>
+    </div>
+
+    <div id="aichatbot-agent-banner" class="aichatbot-agent-banner" style="display: none;">
+      <div class="aichatbot-agent-info">
+        <span class="aichatbot-agent-indicator">
+          <i class="fas fa-headset"></i>
+        </span>
+        <span id="aichatbot-agent-status">{{ text_agent_status_idle }}</span>
+      </div>
+      <button type="button"
+              id="aichatbot-end-conversation"
+              class="aichatbot-end-conversation-btn"
+              title="{{ text_end_conversation|default('End conversation')|e('html_attr') }}"
+              style="display: none;">
+        <i class="fas fa-times-circle"></i>
+        <span>{{ text_end_conversation|default('End conversation') }}</span>
+      </button>
+    </div>
+
+    <!-- Messages Area -->
+    <div id="aichatbot-messages" class="aichatbot-messages">
+      <div class="aichatbot-message aichatbot-message-bot">
+        <div class="aichatbot-avatar">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="aichatbot-content">
+          <div class="aichatbot-bubble">
+            {{ welcome_message }}
+          </div>
+          <div class="aichatbot-time" id="aichatbot-welcome-time"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing Indicator (will be moved by JS) -->
+    <div id="aichatbot-typing" class="aichatbot-typing" style="display: none;">
+      <div class="aichatbot-typing-simple">
+        <div class="aichatbot-avatar">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="aichatbot-typing-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="aichatbot-rating-panel" class="aichatbot-rating-panel" style="display: none;">
+      <div class="aichatbot-rating-header">
+        <strong id="aichatbot-rating-title">{{ text_rating_title|default('Rate your support experience') }}</strong>
+        <p id="aichatbot-rating-subtitle">{{ text_rating_subtitle|default('How satisfied were you with the live agent?') }}</p>
+      </div>
+      <div id="aichatbot-rating-stars" class="aichatbot-rating-stars" role="radiogroup" aria-labelledby="aichatbot-rating-title">
+        {% for score in 1..5 %}
+        <button type="button"
+                class="aichatbot-rating-star"
+                data-score="{{ score }}"
+                aria-label="{{ score }}/5">
+          <i class="fas fa-star"></i>
+        </button>
+        {% endfor %}
+      </div>
+      <textarea id="aichatbot-rating-comment"
+                class="aichatbot-rating-comment"
+                rows="3"
+                maxlength="500"
+                placeholder="{{ text_rating_placeholder|default('Share more details (optional)')|e('html_attr') }}"></textarea>
+      <div class="aichatbot-rating-actions">
+        <button type="button" id="aichatbot-rating-submit" class="aichatbot-rating-submit">
+          {{ text_rating_submit|default('Send feedback') }}
+        </button>
+        <span id="aichatbot-rating-feedback" class="aichatbot-rating-feedback" role="status"></span>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="aichatbot-input-area">
+      <div class="aichatbot-input-wrapper">
+        <button type="button" id="aichatbot-attach" class="aichatbot-attach-btn" title="{{ text_attachment_button|default('Attach image')|e('html_attr') }}">
+          <i class="fas fa-paperclip"></i>
+        </button>
+        <input type="file" id="aichatbot-attachment" class="aichatbot-attachment-input" accept="image/*" hidden>
+        <input type="text" id="aichatbot-input" class="aichatbot-input" placeholder="{{ text_input_placeholder|default('Enter your message...')|e('html_attr') }}" maxlength="500">
+        {% if quick_queries %}
+        <button type="button" id="aichatbot-quick-toggle" class="aichatbot-quick-toggle" aria-expanded="false" title="{{ text_quick_queries|default('Quick Questions')|e('html_attr') }}">
+          <i class="fas fa-bars"></i>
+        </button>
+        {% endif %}
+        <button id="aichatbot-send" class="aichatbot-send-btn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+        {% if quick_queries %}
+        <div id="aichatbot-quick-replies" class="aichatbot-quick-replies" style="display: none;">
+          <div class="aichatbot-quick-replies-header">
+            <span>{{ text_quick_queries|default('Quick Questions') }}</span>
+            <button type="button" id="aichatbot-quick-close" class="aichatbot-quick-close" title="{{ text_quick_hide|default('Hide')|e('html_attr') }}">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="aichatbot-quick-list">
+            {% for quick in quick_queries %}
+            <button type="button" class="aichatbot-quick-btn" data-message="{{ quick.message|e('html_attr') }}">
+              {{ quick.label }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      <div class="aichatbot-attachment-feedback" id="aichatbot-attachment-feedback" style="display: none;">
+        <span id="aichatbot-attachment-name"></span>
+        <button type="button" id="aichatbot-attachment-clear" class="aichatbot-attachment-clear" title="{{ text_attachment_remove|default('Delete image')|e('html_attr') }}">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="aichatbot-powered">
+        <small><span id="aichatbot-powered-label">{{ text_powered_by }}</span> - <a href="#" id="aichatbot-clear">{{ text_clear_chat }}</a></small>
+      </div>
+    </div>
+    <div
+      id="aichatbot-resize-handle"
+      class="aichatbot-resize-handle"
+      role="separator"
+      aria-label="{{ text_resize_chat|default('Resize chat window')|e('html_attr') }}"
+      title="{{ text_resize_chat|default('Resize chat window')|e('html_attr') }}"
+    ></div>
+  </div>
+</div>
+
+<script>
+// Initialize chatbot with settings
+window.AIChatbotSettings = {
+  sessionId: '{{ session_id }}',
+  conversationId: {{ conversation_id|default(1) }},
+  customerId: {{ customer_id|default('null') }},
+  sendMessageUrl: '{{ send_message_url }}',
+  getHistoryUrl: '{{ get_history_url }}',
+  agentMessageUrl: '{{ agent_message_url }}',
+  clearHistoryUrl: '{{ clear_history_url }}',
+  endConversationUrl: '{{ end_conversation_url }}',
+  submitRatingUrl: '{{ submit_rating_url }}',
+  pollInterval: {{ history_poll_interval }},
+  theme: '{{ theme }}',
+  position: '{{ position }}',
+  languageCode: '{{ language_code }}',
+  languageOptions: {{ language_options|json_encode|raw }},
+  translations: {{ language_translations|default('{}')|raw }},
+  quickQueries: {{ quick_queries|json_encode|raw }},
+  rating: {% if agent_rating %}{{ agent_rating|json_encode|raw }}{% else %}null{% endif %},
+  texts: {
+    aiTitle: '{{ text_ai_title|e('js') }}',
+    agentTitle: '{{ text_agent_title|e('js') }}',
+    aiMode: '{{ text_ai_mode|e('js') }}',
+    agentMode: '{{ text_agent_mode|e('js') }}',
+    agentStatusIdle: '{{ text_agent_status_idle|e('js') }}',
+    agentStatusWaiting: '{{ text_agent_status_waiting|e('js') }}',
+    agentStatusConnected: '{{ text_agent_status_connected|e('js') }}',
+    agentStatusConnectedNamed: '{{ text_agent_status_connected_named|e('js') }}',
+    agentError: '{{ text_agent_error|e('js') }}',
+    quickQueries: '{{ text_quick_queries|e('js') }}',
+    quickHide: '{{ text_quick_hide|e('js') }}',
+    attachmentButton: '{{ text_attachment_button|e('js') }}',
+    attachmentRemove: '{{ text_attachment_remove|e('js') }}',
+    inputPlaceholder: '{{ text_input_placeholder|e('js') }}',
+    poweredBy: '{{ text_powered_by|e('js') }}',
+    clearChat: '{{ text_clear_chat|e('js') }}',
+    imageLabel: '{{ text_agent_attachment_image|default("[Image]")|e('js') }}',
+    contactPromptQuestion: '{{ text_contact_prompt|e('js') }}',
+    contactPromptYes: '{{ text_contact_prompt_yes|e('js') }}',
+    contactPromptNo: '{{ text_contact_prompt_no|e('js') }}',
+    contactPromptConfirm: '{{ text_contact_prompt_confirm|e('js') }}',
+    contactPromptDecline: '{{ text_contact_prompt_decline|e('js') }}',
+    endConversation: '{{ text_end_conversation|default("End conversation")|e('js') }}',
+    endConversationConfirm: '{{ text_end_conversation_confirm|default("Are you sure you want to end this conversation?")|e('js') }}',
+    endConversationSuccess: '{{ text_end_conversation_success|default("Conversation ended. Thank you!")|e('js') }}',
+    ratingTitle: '{{ text_rating_title|default("Rate your support experience")|e('js') }}',
+    ratingSubtitle: '{{ text_rating_subtitle|default("How satisfied were you with the live agent?")|e('js') }}',
+    ratingPlaceholder: '{{ text_rating_placeholder|default("Share more details (optional)")|e('js') }}',
+    ratingSubmit: '{{ text_rating_submit|default("Send feedback")|e('js') }}',
+    ratingThanks: '{{ text_rating_thanks|default("Thanks for rating our support!")|e('js') }}',
+    ratingError: '{{ text_rating_error|default("We could not submit your feedback. Please try again.")|e('js') }}',
+    ratingRequired: '{{ text_rating_required|default("Please pick a rating before submitting.")|e('js') }}',
+    agentRatingStar: '{{ text_agent_rating_star|default("★")|e('js') }}'
+  }
+};
+
+// Set correct time for welcome message
+document.addEventListener('DOMContentLoaded', function() {
+  const welcomeTimeElement = document.getElementById('aichatbot-welcome-time');
+  if (welcomeTimeElement) {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    welcomeTimeElement.textContent = hours + ':' + minutes;
+  }
+});
+</script>
